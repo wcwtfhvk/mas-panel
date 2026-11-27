@@ -1,5 +1,5 @@
-# local build artifacts (generate with ./build.sh)
-/dist/
+# dist/ release binaries are committed on purpose (see README)
+# root-level local build leftovers stay ignored
 /mas-panel
 /mas-panel.exe
 *.exe~

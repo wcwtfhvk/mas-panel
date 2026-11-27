@@ -1,0 +1,3 @@
+# Release binaries must never be line-ending converted or diffed as text.
+dist/* -text
+*.exe -text

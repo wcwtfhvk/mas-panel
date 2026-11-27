@@ -114,7 +114,7 @@ MAS Panel 保留第 1、3、4 步的结构，替换第 2 步：
 
 ### 路径 A：使用已编译二进制
 
-先执行 `./build.sh` 生成 `dist/`（linux-amd64 9.1M / linux-arm64 8.4M / windows-amd64 9.4M）。编译产物不纳入 git 仓库，仓库里只放源码与部署件。以 Linux x86_64 为例：
+`dist/` 里已附带三个平台的编译产物（linux-amd64 9.1M / linux-arm64 8.4M / windows-amd64 9.4M），随仓库一起提供；也可执行 `./build.sh` 重新生成。以 Linux x86_64 为例：
 
 ```bash
 mkdir -p /usr/local/mas-panel/data
@@ -857,7 +857,7 @@ docker build -t mas-panel:local .
 
 ## 上传到 GitHub
 
-仓库里只放源码与部署件（22 个文本文件，约 225KB）：`main.go`、`internal/` 八个 Go 文件、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`。`dist/`、可执行文件、`data/`、`state.json`、`*.env` 由 `.gitignore` 排除，二进制一律本地 `./build.sh` 生成。
+仓库共 26 个文件：23 个源码/部署文本（约 226KB）+ `dist/` 三个平台二进制（约 27MB）。文本部分包含 `main.go`、`internal/` 七个 Go 文件、`internal/web/` 的 HTML/CSS/JS/PS1 模板、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`、`.gitattributes`。三个二进制为 `dist/mas-panel-linux-amd64`、`dist/mas-panel-linux-arm64`、`dist/mas-panel-windows-amd64.exe`，克隆后可直接 `scp` 部署，也可 `./build.sh` 重建。根目录本地构建残留 `mas-panel.exe`、运行期 `data/`、`state.json`、`*.env` 仍由 `.gitignore` 排除；`.gitattributes` 把 `dist/*` 与 `*.exe` 标记为二进制，避免行尾转换。
 
 GitHub 连接器使用 GitHub App installation token，这类 token 无法创建用户仓库（`POST /user/repos` 返回 `403 Resource not accessible by integration`），仓库需由用户自己在网页创建。App 的 Contents 权限若为 Read-only，写入同样返回 403：此时 `GET /repos/{owner}/{repo}/branches` 返回 200 `[]`（可读），而 `PUT /repos/.../contents/...` 返回 403（不可写）。首选本机 `git push`，另有两条备选解法见下。
 
@@ -904,7 +904,7 @@ python deploy/github-upload.py --via token           # 仓库已存在
 python deploy/github-upload.py --via token --create  # 仓库还没建时连建带传
 ```
 
-脚本从 `git ls-files` 取文件列表、直接读磁盘字节、统一 LF，不需要把文件内容复制到任何地方。后端 A 通过本地 MCP 代理调用 `push_files`，单次 commit；后端 B 走 GitHub Contents API 逐文件提交，自动带 `sha`，可重复执行覆盖。两者都只上传 git 已跟踪的文本文件，含 NUL 字节的二进制会被跳过。MCP 后端遇到 403 时脚本会打印改权限 / 换 PAT 的提示。
+脚本从 `git ls-files` 取文件列表、直接读磁盘字节、统一 LF，不需要把文件内容复制到任何地方。后端 A 通过本地 MCP 代理调用 `push_files`，单次 commit；后端 B 走 GitHub Contents API 逐文件提交，自动带 `sha`，可重复执行覆盖。两者都只上传 git 已跟踪的文本文件，含 NUL 字节的二进制会被跳过；`dist/` 三个二进制随首选路径 `git push -u origin main` 一起上传，不经过这个脚本。MCP 后端遇到 403 时脚本会打印改权限 / 换 PAT / 直接用 git push 的提示。
 
 也可以直接用 git（需本机已配置 GitHub 凭据）：
 

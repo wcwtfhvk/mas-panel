@@ -8,8 +8,9 @@ Two backends:
   --via token Use GITHUB_TOKEN and the GitHub REST API. With --create it also
               creates the repository, so this path is fully self-service.
 
-Files come from `git ls-files`, i.e. exactly what was committed locally;
-binaries and everything in .gitignore are excluded automatically.
+Files come from `git ls-files`. Text files are uploaded here; binary release
+artifacts under dist/ are skipped (MCP content is text-only) and travel with
+`git push` instead. Everything in .gitignore is excluded automatically.
 """
 import argparse
 import base64
