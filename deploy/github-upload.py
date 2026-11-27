@@ -212,7 +212,16 @@ def main():
     files = tracked_files()
     total = sum(len(f["content"]) for f in files)
     print(f"uploading {len(files)} files ({total} bytes) to {args.owner}/{args.repo}@{args.branch}")
-    result = backend.push(args.owner, args.repo, args.branch, files)
+    try:
+        result = backend.push(args.owner, args.repo, args.branch, files)
+    except Exception as exc:
+        if args.via == "mcp" and "403" in str(exc):
+            print("GitHub App token has no contents:write on this repository.", file=sys.stderr)
+            print("Fix A: GitHub > Settings > Applications > installed App > Configure >", file=sys.stderr)
+            print("       Repository access: mas-panel, Permissions > Contents: Read and write", file=sys.stderr)
+            print("Fix B: read -rsp 'GITHUB_TOKEN: ' GITHUB_TOKEN; echo; export GITHUB_TOKEN", file=sys.stderr)
+            print("       python deploy/github-upload.py --via token", file=sys.stderr)
+        raise
     print("=== result ===")
     print(result.strip()[:2000])
     print(f"=== https://github.com/{args.owner}/{args.repo} ===")
