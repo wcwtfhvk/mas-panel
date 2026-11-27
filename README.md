@@ -857,7 +857,7 @@ docker build -t mas-panel:local .
 
 ## 上传到 GitHub
 
-仓库里只放源码与部署件（21 个文本文件，约 219KB）：`main.go`、`internal/` 八个 Go 文件、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`。`dist/`、可执行文件、`data/`、`state.json`、`*.env` 由 `.gitignore` 排除，二进制一律本地 `./build.sh` 生成。
+仓库里只放源码与部署件（22 个文本文件，约 225KB）：`main.go`、`internal/` 八个 Go 文件、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`。`dist/`、可执行文件、`data/`、`state.json`、`*.env` 由 `.gitignore` 排除，二进制一律本地 `./build.sh` 生成。
 
 GitHub 连接器使用 GitHub App installation token，这类 token 无法创建用户仓库（`POST /user/repos` 返回 `403 Resource not accessible by integration`），但能向已授权的仓库推送内容。先在网页建一个空公开仓库：
 
