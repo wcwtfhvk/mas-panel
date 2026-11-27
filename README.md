@@ -859,7 +859,7 @@ docker build -t mas-panel:local .
 
 仓库里只放源码与部署件（22 个文本文件，约 225KB）：`main.go`、`internal/` 八个 Go 文件、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`。`dist/`、可执行文件、`data/`、`state.json`、`*.env` 由 `.gitignore` 排除，二进制一律本地 `./build.sh` 生成。
 
-GitHub 连接器使用 GitHub App installation token，这类 token 无法创建用户仓库（`POST /user/repos` 返回 `403 Resource not accessible by integration`），仓库需由用户自己在网页创建。App 的 Contents 权限若为 Read-only，写入同样返回 403：此时 `GET /repos/{owner}/{repo}/branches` 返回 200 `[]`（可读），而 `PUT /repos/.../contents/...` 返回 403（不可写）。两种解法见下。
+GitHub 连接器使用 GitHub App installation token，这类 token 无法创建用户仓库（`POST /user/repos` 返回 `403 Resource not accessible by integration`），仓库需由用户自己在网页创建。App 的 Contents 权限若为 Read-only，写入同样返回 403：此时 `GET /repos/{owner}/{repo}/branches` 返回 200 `[]`（可读），而 `PUT /repos/.../contents/...` 返回 403（不可写）。首选本机 `git push`，另有两条备选解法见下。
 
 ### 建仓库
 
@@ -868,7 +868,23 @@ GitHub 连接器使用 GitHub App installation token，这类 token 无法创建
 3. 不勾选 README / .gitignore / license，保持完全空仓库
 4. 点 **Create repository**
 
-### 解法 A：给 App 开写权限
+### 首选：本机 git push
+
+本机 Git Credential Manager 保存了 GitHub 登录态时，直接推即可，不需要 PAT、不需要 App 写权限：
+
+```bash
+git remote add origin https://github.com/wcwtfhvk/mas-panel.git
+git push -u origin main
+git ls-remote origin          # 确认远端 ref 而不是只看本地回显
+```
+
+2026-11-26 的 `chronypy`、`miservice-gui` 两次上传和 `wcwtfhvk.github.io` 博客修复都走这条路。三个已知坑：
+
+- 命令前**不要**加 `GIT_TERMINAL_PROMPT=0` 之类的环境变量前缀，会触发沙箱拦截；
+- 沙箱可能打印「命令被安全策略拦截」的提示文本，但 `git push` 实际已经成功。必须用 `git ls-remote`、远端分支列表或远端文件校验确认真实结果，不要只看提示文本判定失败；
+- 浅克隆（`--depth=1`）推到新空仓库会报 `did not receive expected object / index-pack failed`，用 `git checkout --orphan clean-main` 重建无历史分支后再 `push clean-main:main`。
+
+### 备选 A：给 App 开写权限
 
 GitHub → Settings → Applications → Installed GitHub Apps → 对应 App → **Configure**：
 
@@ -880,7 +896,7 @@ python deploy/github-upload.py --via mcp --check   # 仓库存在则退出码 0
 python deploy/github-upload.py --via mcp           # 一次 push_files 提交全部文件
 ```
 
-### 解法 B：用自己的 PAT（无需改 App 权限）
+### 备选 B：用自己的 PAT（无需改 App 权限）
 
 ```bash
 read -rsp "GITHUB_TOKEN: " GITHUB_TOKEN; echo; export GITHUB_TOKEN

@@ -217,6 +217,7 @@ def main():
     except Exception as exc:
         if args.via == "mcp" and "403" in str(exc):
             print("GitHub App token has no contents:write on this repository.", file=sys.stderr)
+            print("Fix C: git push -u origin main  (uses local Git Credential Manager)", file=sys.stderr)
             print("Fix A: GitHub > Settings > Applications > installed App > Configure >", file=sys.stderr)
             print("       Repository access: mas-panel, Permissions > Contents: Read and write", file=sys.stderr)
             print("Fix B: read -rsp 'GITHUB_TOKEN: ' GITHUB_TOKEN; echo; export GITHUB_TOKEN", file=sys.stderr)
