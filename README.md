@@ -30,6 +30,7 @@ irm https://act.example.com | iex
 - [排错](#排错)
 - [验证记录](#验证记录)
 - [构建与依赖](#构建与依赖)
+- [上传到 GitHub](#上传到-github)
 - [设计取舍](#设计取舍)
 - [参考](#参考)
 
@@ -850,6 +851,40 @@ curl -fsS http://127.0.0.1:18081/aio.cmd | sha256sum
 ./build.sh                      # 三平台产物到 dist/，VERSION=1.0.0
 VERSION=1.1.0 ./build.sh       # 自定义版本号，写入 -X main.version
 docker build -t mas-panel:local .
+```
+
+---
+
+## 上传到 GitHub
+
+仓库里只放源码与部署件（21 个文本文件，约 219KB）：`main.go`、`internal/` 八个 Go 文件、`install.sh`、`build.sh`、`Dockerfile`、`docker-compose.yml`、`deploy/`、`README.md`、`.gitignore`。`dist/`、可执行文件、`data/`、`state.json`、`*.env` 由 `.gitignore` 排除，二进制一律本地 `./build.sh` 生成。
+
+GitHub 连接器使用 GitHub App installation token，这类 token 无法创建用户仓库（`POST /user/repos` 返回 `403 Resource not accessible by integration`），但能向已授权的仓库推送内容。先在网页建一个空公开仓库：
+
+1. 打开 `https://github.com/new`
+2. Repository name 填 `mas-panel`，可见性选 **Public**
+3. 不勾选 README / .gitignore / license，保持完全空仓库
+4. 点 **Create repository**
+
+然后用 `deploy/github-upload.py` 上传。脚本从 `git ls-files` 取文件列表、直接读磁盘字节、统一 LF，不需要把文件内容复制到任何地方：
+
+```bash
+# 后端 A：使用已授权的 GitHub 连接器（无需 PAT）
+python deploy/github-upload.py --via mcp --check     # 仓库存在则退出码 0
+python deploy/github-upload.py --via mcp             # 一次 push_files 提交全部文件
+
+# 后端 B：使用自己的 PAT，可连建仓库一起做
+read -rsp "GITHUB_TOKEN: " GITHUB_TOKEN; echo; export GITHUB_TOKEN
+python deploy/github-upload.py --via token --create
+```
+
+后端 A 通过本地 MCP 代理调用 `push_files`，单次 commit；后端 B 走 GitHub Contents API 逐文件提交，自动带 `sha`，可重复执行覆盖。两者都只上传 git 已跟踪的文本文件，含 NUL 字节的二进制会被跳过。
+
+也可以直接用 git（需本机已配置 GitHub 凭据）：
+
+```bash
+git remote add origin https://github.com/wcwtfhvk/mas-panel.git
+git push -u origin main
 ```
 
 ---
