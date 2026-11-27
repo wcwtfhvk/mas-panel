@@ -1,0 +1,27 @@
+services:
+  mas-panel:
+    build: .
+    image: mas-panel:local
+    container_name: mas-panel
+    restart: always
+    network_mode: host
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      MAS_PANEL_DATA: /opt/mas-panel/data
+      MAS_PANEL_LISTEN: "0.0.0.0"
+      MAS_PANEL_PORT: "${MAS_PANEL_PORT:-8081}"
+      MAS_PANEL_HTTP_PORT: "${MAS_PANEL_HTTP_PORT:-80}"
+      MAS_PANEL_TLS_PORT: "${MAS_PANEL_TLS_PORT:-443}"
+      MAS_PANEL_TLS_ENABLED: "${MAS_PANEL_TLS_ENABLED:-true}"
+      MAS_PANEL_DOMAIN: "${MAS_PANEL_DOMAIN:-localhost}"
+      MAS_PANEL_ADMIN_USER: "${MAS_PANEL_ADMIN_USER:-sysadmin}"
+      MAS_PANEL_ADMIN_PASS: "${MAS_PANEL_ADMIN_PASS:-}"
+      MAS_PANEL_CERT_MODE: "${MAS_PANEL_CERT_MODE:-auto}"
+      MAS_PANEL_ACME_EMAIL: "${MAS_PANEL_ACME_EMAIL:-}"
+      MAS_PANEL_TZ: "${TZ:-Asia/Shanghai}"
+      MAS_PANEL_STRICT_HOST: "${MAS_PANEL_STRICT_HOST:-true}"
+      MAS_PANEL_PUBLIC_PAGE: "${MAS_PANEL_PUBLIC_PAGE:-true}"
+      MAS_PANEL_SITE_NAME: "${MAS_PANEL_SITE_NAME:-MAS Panel}"
+    volumes:
+      - ./data:/opt/mas-panel/data
+      - /etc/localtime:/etc/localtime:ro

@@ -1,0 +1,17 @@
+# local build artifacts (generate with ./build.sh)
+/dist/
+/mas-panel
+/mas-panel.exe
+*.exe~
+
+# runtime state and secrets
+/data/
+/state.json
+*.env
+*.json.bak
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
